@@ -1,0 +1,75 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Игра «Жизнь» — проверка проекта</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8f7;color:#171717;font:16px system-ui} main{max-width:1120px;margin:auto;padding:48px 24px}h1{font-size:clamp(32px,5vw,53px);letter-spacing:-.045em;margin:0}h2{margin:0 0 16px}p{line-height:1.55}.section{padding:24px;background:white;border:1px solid #dfe5e1;border-radius:15px;margin:22px 0}.muted{color:#505753}.tag{color:#08775c;font-weight:700}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px;border-bottom:1px solid #eee;white-space:nowrap}td:first-child,th:first-child{text-align:left}button{border:1px solid #d0d9d3;background:white;border-radius:8px;padding:9px 14px;color:#171717;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#d9f1e9;border-color:#10a37f}svg{display:block;width:100%;height:auto}.legend{display:flex;gap:20px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(8,minmax(20px,42px));gap:3px;margin:16px 0 0}.cell{aspect-ratio:1;background:#edf1ef}.seam{border-right:2px solid #606661}.cols{margin-top:2px}.cols span{text-align:center;font-size:12px;color:#505753}.buttons{display:flex;gap:7px;flex-wrap:wrap}.check{padding:7px 0;border-bottom:1px solid #eee}.ok{color:#08775c}.fail{color:#ab2c24}footer{overflow-wrap:anywhere}
+</style>
+<main><h1>Игра «Жизнь»</h1><p class="tag">Проверка ядра из main.cpp</p><p id="meta" class="muted"></p>
+<section class="section"><h2>Сколько занимает одно поколение</h2>
+<div class="buttons"><button id="fresh" aria-pressed="true">Новые замеры</button><button id="ref" aria-pressed="false">Таблица курсовой 5.2</button></div>
+<p class="legend"><span style="color:#08775c">● Хэш-таблица Life</span><span>● Матричный обход</span><span class="muted">Среднее время, мс</span></p>
+<svg id="chart" viewBox="0 0 850 310" role="img" aria-label="График времени поколения"></svg>
+<p class="muted">По горизонтали — число живых клеток до шага. Интервалы между категориями равны.</p>
+<div class="table"><table><thead><tr><th>Живых клеток</th><th>Life, мс</th><th>Матрица, мс</th><th>Матрица / Life</th><th>Совпадение</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">Каждый замер начинается с поля с заданным числом живых клеток. Оба алгоритма получают одинаковое состояние. Время подготовки поля, рендера и проверки исключено. В новых замерах матрица тоже вычисляет возраст клеток. Числа курсовой сохранены для сравнения. Генератор, реализация эталонной матрицы и условия замера могут отличаться от исходного эксперимента.</p></section>
+<section class="section"><h2>Глайдер пересекает шов тора</h2><div id="steps" class="buttons"></div><div id="grid" class="grid"></div><div id="cols" class="grid cols"></div><p id="frame"></p><p class="muted">Цвет рассчитан по возрасту как в приложении. Вертикальная линия соединяет столбцы 119 и 0.</p></section>
+<section class="section"><h2 id="testTitle"></h2><div id="tests"></div><p class="muted">Исполняются проверки ядра, каталога и ролей. Сценарии нажатий и отрисовки интерфейса из табл. 5.1 проверяются вручную в приложении.</p></section>
+<footer class="muted" id="source"></footer></main>
+<script>
+const data={"tests": [["Блок: форма и возраст после 1000 шагов", true], ["Мигалка: период 2", true], ["Глайдер: 5 клеток и сдвиг через шов", true], ["Поиск по названию и фильтры каталога", true], ["Редактирование, удаление и независимость копии", true], ["Добавление, сохранение и повторная загрузка каталога", true], ["Загрузка учётных записей и права двух ролей", true], ["Неверный пароль и недопустимый логин", true], ["Четыре отчёта каталога", true]], "measurements": [[50, 0.015485, 0.049135, true], [100, 0.028202, 0.034064, true], [250, 0.068634, 0.035434, true], [500, 0.124623, 0.03406, true], [1000, 0.182944, 0.053778, true], [2000, 0.384945, 0.07135, true], [4000, 0.634626, 0.065175, true], [6000, 0.710449, 0.043693, true]], "frames": [[0, [[4797, 1], [4799, 1], [4679, 1], [4798, 1], [4558, 1]]], [4, [[4919, 3], [4679, 1], [4800, 1], [4680, 2], [4918, 4]]], [8, [[4920, 3], [4680, 1], [5039, 4], [4801, 2], [4921, 1]]], [12, [[5041, 3], [4801, 1], [5040, 4], [4922, 2], [5042, 1]]]], "samples": 1000, "source": "a6999a02fddd66e6f5aa12e6013bb895e80a9a28b77a03826428449bd55d3a10", "machine": "macOS-27.0.1-arm64-arm-64bit-Mach-O", "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)", "optimization": "O3", "layout": "patterns", "generated": "2026-12-09T11:19:51+03:00"};
+const reference=[[50,.035,2.950,84.3],[100,.052,2.950,56.7],[250,.100,2.950,29.5],[500,.180,2.955,16.4],[1000,.340,2.960,8.7],[2000,.660,2.970,4.5],[4000,1.300,2.980,2.3],[6000,1.940,3.010,1.6]];
+const $=id=>document.getElementById(id);
+const number=(x,n)=>x.toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n});
+$('meta').textContent=data.samples+' замеров на каждую плотность · 120 × 75 · C++17, −'+data.optimization+' · '+(data.layout==='patterns'?'фигуры и локальные колонии':data.layout==='clustered'?'локальная колония':'рассеянное поле')+' · '+data.generated;
+$('source').textContent=data.machine+' · '+data.compiler+' · SHA-256 main.cpp '+data.source;
+function chart(showReference){
+ $('ref').setAttribute('aria-pressed',showReference);
+ $('fresh').setAttribute('aria-pressed',!showReference);
+ const entries=showReference?reference:data.measurements;
+ $('rows').replaceChildren(...entries.map(([n,a,b,match])=>{
+  const row=document.createElement('tr');
+  for(const val of [n,number(a,showReference?3:5),number(b,showReference?3:5),number(showReference?match:b/a,2)+'×',showReference?'—':match?'Да':'Нет']) row.insertCell().textContent=val;
+  return row;
+ }));
+ const ceiling=Math.max(...entries.flatMap(row=>row.slice(1,3)))*1.12;
+ const x=i=>80+i*99, y=v=>265-225*v/ceiling;
+ let content='';
+ for(let i=0;i<=4;i++){
+  const v=ceiling*i/4;
+  content+=`<line x1="72" y1="${y(v)}" x2="796" y2="${y(v)}" stroke="#dfe5e1"/>
+  <text x="65" y="${y(v)+5}" text-anchor="end" font-size="13">${number(v,2)}</text>`;
+ }
+ for(const [col,color] of [[1,'#08775c'],[2,'#171717']]){
+  content+=`<polyline points="${entries.map((r,i)=>x(i)+','+y(r[col])).join(' ')}" stroke="${color}" stroke-width="3" fill="none"/>`;
+  content+=entries.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r[col])}" r="5" fill="${color}"><title>${r[0]} клеток, ${number(r[col],5)} мс</title></circle>`).join('');
+ }
+ content+=entries.map((r,i)=>`<text x="${x(i)}" y="293" text-anchor="middle" font-size="14">${r[0]}</text>`).join('');
+ $('chart').innerHTML=content;
+}
+$('fresh').onclick=()=>chart(false);
+$('ref').onclick=()=>chart(true);
+chart(false);
+function showFrame(index){
+ const [step,cells]=data.frames[index], alive=new Map(cells);
+ $('grid').replaceChildren();
+ for(let y=36;y<43;y++) for(const [i,x] of [116,117,118,119,0,1,2,3].entries()){
+  const el=document.createElement('div'), age=alive.get(y*120+x);
+  el.className='cell'+(i===3?' seam':'');
+  if(age) {
+   const hue=(180+Math.min(age,30)*5)/60, sat=age<3?.3:.85;
+   const mid=sat*(1-Math.abs(hue%2-1)), offset=1-sat;
+   const rgb=[[sat,mid,0],[mid,sat,0],[0,sat,mid],[0,mid,sat],[mid,0,sat],[sat,0,mid]][Math.floor(hue)];
+   el.style.background='rgb('+rgb.map(c=>Math.trunc((c+offset)*255)).join(',')+')';
+   el.title='Возраст '+age;
+  }
+  $('grid').append(el);
+ }
+ $('frame').textContent='Поколение '+step+' · живых клеток '+cells.length;
+ [...$('steps').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===index));
+}
+for(const x of [116,117,118,119,0,1,2,3]){const n=document.createElement('span');n.textContent=x;$('cols').append(n)}
+for(const [i,[n]] of data.frames.entries()){const b=document.createElement('button');b.textContent='Шаг '+n;b.onclick=()=>showFrame(i);$('steps').append(b)}
+showFrame(0);
+$('testTitle').textContent='Проверки проекта · '+data.tests.filter(test=>test[1]).length+' из '+data.tests.length;
+for(const [name,pass] of data.tests){const el=document.createElement('div');el.className='check '+(pass?'ok':'fail');el.textContent=(pass?'✓ ':'✕ ')+name;$('tests').append(el)}
+</script></html>

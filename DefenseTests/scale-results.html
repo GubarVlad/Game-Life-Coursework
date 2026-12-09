@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Влияние размера поля</title>
+<style>body{font:17px system-ui;color:#171717;max-width:900px;margin:35px auto;padding:0 22px} button{font:inherit;padding:8px;margin:4px} svg{width:100%} td,th{text-align:right;padding:8px 14px} p{line-height:1.5}</style>
+<h1>Как площадь поля влияет на время шага</h1>
+<p>Одинаковые наборы глайдеров на полях разной площади. По 100 замеров на сценарий после прогрева. Оба алгоритма собраны с −O3, состояния совпали во всех проверках.</p>
+<div id="sizes"></div><p>Время шага, мс · <strong style="color:#08775c">Life</strong> · <strong>Полная матрица</strong></p>
+<svg id="graph" viewBox="0 0 760 280" role="img" aria-label="График времени одного поколения"></svg>
+<table><thead><tr><th>Живых клеток</th><th>Life, мс</th><th>Матрица, мс</th><th>Матрица / Life</th></tr></thead><tbody id="body"></tbody></table>
+<p>Матрица вычисляет состояния. Life также обновляет возраст. Поля больше 120 × 75 относятся к отдельному эксперименту по масштабированию.</p>
+<script>
+const rows=[[120, 75, 50, 100, 0.032335, 0.032244, 0.997189], [120, 75, 100, 100, 0.043278, 0.027662, 0.63917], [120, 75, 250, 100, 0.08106, 0.020575, 0.253825], [120, 75, 500, 100, 0.133026, 0.016195, 0.12174], [480, 300, 50, 100, 0.010377, 0.194678, 18.75967], [480, 300, 100, 100, 0.019974, 0.17951, 8.987109], [480, 300, 250, 100, 0.047667, 0.176817, 3.709388], [480, 300, 500, 100, 0.092169, 0.176972, 1.920084], [960, 600, 50, 100, 0.009565, 0.703076, 73.504716], [960, 600, 100, 100, 0.019168, 0.702567, 36.654041], [960, 600, 250, 100, 0.051436, 0.706569, 13.7369], [960, 600, 500, 100, 0.120533, 0.722955, 5.997972], [1920, 1200, 50, 100, 0.010733, 6.624855, 617.221518], [1920, 1200, 100, 100, 0.074945, 7.853555, 104.790866], [1920, 1200, 250, 100, 0.050372, 6.548053, 129.993722], [1920, 1200, 500, 100, 0.125379, 6.574764, 52.439052]], $=id=>document.getElementById(id);
+const fmt=(n,d=3)=>n.toFixed(d).replace('.',',');
+function show(width){
+  const r=rows.filter(v=>v[0]===width), cap=Math.max(...r.flatMap(v=>v.slice(4,6)))*1.1;
+  [...$('sizes').children].forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.width)===width));
+  $('body').innerHTML=r.map(v=>`<tr><td>${v[2]}</td><td>${fmt(v[4])}</td><td>${fmt(v[5])}</td><td>${fmt(v[6],2)}×</td></tr>`).join('');
+  const x=i=>95+200*i, y=v=>235-198*v/cap;
+  let svg='';
+  for(let i=0;i<=4;i++){const v=i*cap/4;svg+=`<line x1="80" x2="715" y1="${y(v)}" y2="${y(v)}" stroke="#ddd"/><text x="74" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`}
+  for(const [c,color] of [[4,'#08775c'],[5,'#171717']]){
+    svg+=`<polyline points="${r.map((v,i)=>[x(i),y(v[c])].join(',')).join(' ')}" stroke="${color}" stroke-width="3" fill="none"/>`;
+    svg+=r.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v[c])}" r="5" fill="${color}"/>`).join('');
+  }
+  svg+=r.map((v,i)=>`<text x="${x(i)}" y="260" text-anchor="middle">${v[2]}</text>`).join('');
+  $('graph').innerHTML=svg;
+}
+for(const r of rows.filter(x=>x[2]===50)){
+  const b=document.createElement('button');
+  b.textContent=r[0]+' × '+r[1]; b.dataset.width=r[0]; b.onclick=()=>show(r[0]); $('sizes').append(b);
+}
+show(960);
+</script></html>
